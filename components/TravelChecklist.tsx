@@ -44,7 +44,7 @@ export default function TravelChecklist() {
       .tl-tr{display:grid;gap:14px}.tl-tr h4{margin:0;font-size:16px;color:var(--color-acid)}.tl-tr p{margin:2px 0 0;color:#d9d4ca;font-size:15px}
       `}</style>
       <div className="wrap">
-        <SectionHead num="11" title="В дорогу" kicker="Практичные инструменты">
+        <SectionHead num="11" title="Перед поездкой" kicker="Практичные инструменты">
           Чек-лист и курс сохраняются в браузере. Курс вводите сами из банка: живые курсы здесь быстро бы устаревали.
         </SectionHead>
 

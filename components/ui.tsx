@@ -81,11 +81,3 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   );
 }
 
-export function SourceTags({ personal, verified }: { personal: boolean; verified: boolean }) {
-  return (
-    <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
-      <span className={personal ? "tag tag-personal" : "tag tag-editorial"}>{personal ? "Личное" : "Редакция"}</span>
-      <span className={verified ? "tag tag-ok" : "tag tag-check"}>{verified ? "Проверено" : "Нужно проверить"}</span>
-    </span>
-  );
-}

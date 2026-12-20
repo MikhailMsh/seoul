@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" />
-        <link rel="preload" as="image" href={asset("/img/hero-center.webp")} />
+        <link rel="preload" as="image" href={asset("/img/hero-sm.webp")} media="(max-width: 760px)" /><link rel="preload" as="image" href={asset("/img/hero.webp")} media="(min-width: 761px)" /><link rel="icon" href={asset("/icons/favicon.svg")} type="image/svg+xml" />
       </head>
       <body>
         <a href="#main" className="skip">Перейти к содержимому</a>

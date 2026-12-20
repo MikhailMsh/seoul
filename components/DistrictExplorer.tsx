@@ -1,7 +1,7 @@
 "use client";
 import { asset } from "@/lib/asset";
 import { useEffect, useState } from "react";
-import { Plus, Minus, Clock, TrainFront } from "lucide-react";
+import { Clock, TrainFront, ChevronDown } from "lucide-react";
 import { districts } from "@/data/districts";
 import { SectionHead, MapLinks, FavButton } from "./ui";
 
@@ -28,7 +28,7 @@ export default function DistrictExplorer() {
                     <span className="dnum">{String(i + 1).padStart(2, "0")}</span>
                     <span className="dname display">{d.name.toUpperCase()}</span>
                     <span className="dru">{d.ru} <span className="ko">{d.ko}</span></span>
-                    {on ? <Minus aria-hidden /> : <Plus aria-hidden />}
+                    <ChevronDown className="acc-chev" aria-hidden />
                   </button>
                 </h3>
                 <div id={`dp-${d.id}`} className="acc-body" role="region" aria-label={d.ru}>
@@ -79,10 +79,10 @@ export default function DistrictExplorer() {
 const CSS = `
 .dl{border-bottom:1px solid #ffffff1f}
 .drow{border-top:1px solid #ffffff1f}
-.dhead{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto 28px;align-items:center;gap:16px;padding:22px 0;background:none;border:0;cursor:pointer;text-align:left;transition:color .3s}
+.dhead{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto 22px;align-items:center;gap:16px;padding:22px 0;background:none;border:0;cursor:pointer;text-align:left;transition:color .3s}
 .dhead:hover .dname{color:var(--color-neon)}
 .dnum{font-size:13px;color:var(--color-mute)}
-.dname{font-size:clamp(34px,6vw,84px);transition:color .3s;overflow-wrap:anywhere}
+.dname{font-size:clamp(30px,5vw,68px);line-height:1;transition:color .3s;overflow-wrap:normal;word-break:normal;hyphens:none}
 .dru{color:var(--color-mute);font-size:15px;text-align:right}
 .dbody{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:8px 0 48px}
 @media(min-width:900px){.dbody{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
@@ -97,5 +97,5 @@ const CSS = `
 .dplaces small{color:var(--color-volt)}
 .dmeta{margin:24px 0;display:grid;gap:6px;color:#d9d4ca}
 .dmeta p{margin:0;display:flex;gap:8px;align-items:baseline}.dmeta svg{flex:none;translate:0 2px;color:var(--color-acid)}
-@media(max-width:600px){.dhead{grid-template-columns:28px minmax(0,1fr) 24px}.dru{grid-column:2;grid-row:2;text-align:left;margin-top:-8px}}
+@media(max-width:600px){.dhead{grid-template-columns:28px minmax(0,1fr) 22px}.dname{font-size:clamp(26px,8.4vw,40px)}.dru{grid-column:2;grid-row:2;text-align:left;margin-top:-6px}.dhead svg{grid-column:3;grid-row:1}}
 `;

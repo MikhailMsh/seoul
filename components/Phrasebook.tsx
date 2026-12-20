@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Copy, Volume2, Search, Plus, Minus, Check } from "lucide-react";
+import { Copy, Volume2, Search, Check, ChevronDown } from "lucide-react";
 import { phrases, phraseCats } from "@/data/phrases";
 import { copyText } from "@/lib/util";
 import { SectionHead } from "./ui";
@@ -28,8 +28,8 @@ export default function Phrasebook() {
     <section className="section">
       <style>{`
       .pb-search{position:relative;margin-bottom:20px;max-width:560px}.pb-search svg{position:absolute;left:14px;top:15px;color:var(--color-mute)}.pb-search .field{padding-left:42px}
-      .pb-g{border-top:1px solid #ffffff1f}.pb-g:last-child{border-bottom:1px solid #ffffff1f}
-      .pb-h{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;background:none;border:0;cursor:pointer;text-align:left}
+      .pb-g{border-top:1px solid #ffffff1f}.pb-g .acc-chev{justify-self:end}.pb-g:last-child{border-bottom:1px solid #ffffff1f}
+      .pb-h{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 22px;align-items:center;gap:12px;padding:18px 0;background:none;border:0;cursor:pointer;text-align:left}
       .pb-h .display{font-size:clamp(28px,3.6vw,44px)}
       .pb-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px 20px;align-items:center;padding:14px 0;border-top:1px solid #ffffff0f}
       .pb-ko{font-size:22px;color:var(--color-cream)}
@@ -55,7 +55,7 @@ export default function Phrasebook() {
               <h3 style={{ margin: 0 }}>
                 <button className="pb-h" aria-expanded={on} onClick={() => setOpen({ ...open, [c.id]: !open[c.id] })}>
                   <span className="display">{c.label} <small className="kicker">{items.length}</small></span>
-                  {on ? <Minus aria-hidden /> : <Plus aria-hidden />}
+                  <ChevronDown className="acc-chev" aria-hidden />
                 </button>
               </h3>
               <div className="acc-body"><div>

@@ -1,7 +1,7 @@
 "use client";
 /**
  * Карта всех мест. Ключа Google Maps JavaScript API в проекте нет, поэтому
- * карта строится на Leaflet с тёмной подложкой CARTO / OpenStreetMap:
+ * карта строится на Leaflet с подложкой OpenStreetMap (затемнена фильтром):
  * она показывает все точки сразу и не требует ключа. Каждая точка ведёт
  * в Google Maps и Naver Map. Кластеры появляются только при мелком масштабе.
  */
@@ -32,9 +32,9 @@ export default function PlacesMap({ places, focus, onFocus }: { places: Place[];
       await import("leaflet.markercluster");
       if (dead || !box.current || api.current) return;
       const map = L.map(box.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([37.55, 126.99], 12);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 19, subdomains: "abcd",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, className: "pm-tiles",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
       const group = (L as any).markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 36, disableClusteringAtZoom: 15, spiderfyOnMaxZoom: true,
         iconCreateFunction: (c: any) => L.divIcon({ html: `<span>${c.getChildCount()}</span>`, className: "pm-cluster", iconSize: [38, 38] }) });
@@ -100,6 +100,7 @@ export default function PlacesMap({ places, focus, onFocus }: { places: Place[];
 const CSS = `
 .pm-map{height:min(70svh,620px);min-height:380px;background:#0d0f0e;outline:none}
 .pm-map:focus-visible{outline:2px solid var(--color-acid)}
+.pm .pm-tiles{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(.92) saturate(.5)}
 .pm .leaflet-container{font-family:var(--font-sans);background:#0d0f0e}
 .pm-pin i{display:block;width:14px;height:14px;margin:2px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #080a09,0 0 12px var(--c)}
 .pm-pin:hover i,.pm-pin:focus i{transform:scale(1.35)}

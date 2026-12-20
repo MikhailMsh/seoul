@@ -70,6 +70,7 @@ export default function ScrollStory() {
       st("cue", null, 1 - range(s, 0, 140));
       // короткое редакционное вступление
       const ti = ease(range(s, 620, 980)), to = range(s, 1250, 1520);
+      st("scrim", null, ti * (1 - to));
       st("intro", `translate3d(0,${(1 - ti) * 24 - to * 20}px,0)`, ti * (1 - to));
 
       if (Math.abs(target - cur) > 0.1 || Math.abs(tx - px) > 0.002 || Math.abs(ty - py) > 0.002) raf = requestAnimationFrame(frame);
@@ -108,6 +109,7 @@ export default function ScrollStory() {
         {layer("full", "/img/hero.webp", "/img/hero-sm.webp", undefined, "Ночная улица Сеула: неоновые вывески, прохожие и курьер на мопеде")}
         <div className="hs-shade" aria-hidden />
         <div ref={set("night")} className="hs-night" aria-hidden />
+        <div ref={set("scrim")} className="hs-scrim" aria-hidden />
 
         <div ref={set("title")} className="hs-title wrap">
           <p className="hs-kicker"><span className="ko">서울</span>Путеводитель по Сеулу</p>
@@ -130,6 +132,7 @@ const CSS = `
 .hs-layer{position:absolute;inset:0;will-change:transform,opacity;transform-origin:50% 62%}
 .hs-layer img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .hs-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#080a09b3 0%,#080a0900 22%,#080a0900 45%,#080a09cc 78%,#080a09 100%)}
+.hs-scrim{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,#080a09e6 0%,#080a09b3 40%,#080a0900 75%),linear-gradient(0deg,#080a09cc,#080a0900 60%)}
 .hs-night{position:absolute;inset:0;background:var(--color-ink);opacity:0;pointer-events:none}
 .hs-title{position:absolute;left:0;right:0;bottom:clamp(56px,11vh,120px);will-change:transform,opacity}
 .hs-title h1{margin:0;font:800 clamp(88px,21vw,340px)/.8 var(--font-sans);letter-spacing:-.055em;color:var(--color-cream);margin-left:-.05em}
@@ -139,6 +142,6 @@ const CSS = `
 .hs-intro{position:absolute;left:0;right:0;bottom:clamp(56px,14vh,150px);opacity:0}
 .hs-intro h2{font-size:clamp(34px,5vw,68px);margin:0 0 18px;max-width:16ch;line-height:1}
 .hs-static{height:auto}.hs-static .hs-stage{position:relative;height:100svh}
-.hs-static .hs-intro{display:none}
+.hs-static .hs-intro,.hs-static .hs-scrim{display:none}
 @media(max-width:760px){.hs-cue{display:none}}
 `;

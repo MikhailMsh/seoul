@@ -5,7 +5,7 @@ import { Search, Heart, ChevronDown } from "lucide-react";
 import type { Place, Category } from "@/data/types";
 import { categories, personalPlaces, savedList } from "@/data/locations";
 import { districts, districtById } from "@/data/districts";
-import { useFavorites, placeGoogle, nmaps } from "@/lib/util";
+import { useFavorites, placeGoogle, nmaps, toKML, download, copyText } from "@/lib/util";
 import { CAT_COLOR } from "./PlacesMap";
 
 const PlacesMap = dynamic(() => import("./PlacesMap"), { ssr: false, loading: () => <div className="pm-map" style={{ height: "min(70svh,620px)", minHeight: 380, background: "#0d0f0e" }} /> });
@@ -72,7 +72,12 @@ export default function LocationCollection() {
           </div>
         </div>
 
-        <div ref={mapRef} className="pl-map"><PlacesMap places={list} focus={focus} onFocus={setFocus} /></div>
+        <div ref={mapRef} className="pl-map">
+          <PlacesMap places={list} focus={focus} onFocus={setFocus} />
+          <p className="pl-kml">Хотите эти точки у себя в телефоне?{" "}
+            <button onClick={() => { const k = toKML(ALL, catLabel); if (!download("seoul-places.kml", k, "application/vnd.google-earth.kml+xml")) copyText(k); }}>Скачать KML</button>{" "}
+            и импортируйте его в <a href="https://www.google.com/maps/d/" target="_blank" rel="noopener noreferrer">Google My Maps</a>.</p>
+        </div>
 
         <div className="pl-listhead">
           <p className="kicker" role="status">{list.length === ALL.length ? `Все ${ALL.length} мест` : `Найдено: ${list.length}`}</p>
@@ -137,6 +142,7 @@ const CSS = `
 .pl-search{position:relative;display:block}.pl-search svg{position:absolute;left:15px;top:50%;translate:0 -50%;color:var(--color-mute);pointer-events:none}.pl-search .field{padding-left:44px}
 .pl-fav{display:inline-flex;align-items:center;gap:6px;margin:0}
 .pl-map{margin:20px 0 40px;scroll-margin-top:180px}
+.pl-kml{margin:10px 0 0;font-size:14px;color:var(--color-mute)}.pl-kml button,.pl-kml a{background:none;border:0;padding:0;color:var(--color-cream);font-weight:600;cursor:pointer;border-bottom:1px solid #ffffff40;text-decoration:none;font-size:14px}
 .pl-listhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #ffffff1f;padding-bottom:4px}
 .pl-listhead .kicker{margin:0}
 .pl-group{border-bottom:1px solid #ffffff1f}

@@ -130,3 +130,4 @@ main > .section:first-child { border-top: 0; padding-top: calc(64px + clamp(32px
 .skip{position:fixed;left:12px;top:12px;z-index:99;background:var(--color-cream);color:var(--color-ink);padding:10px 14px;transform:translateY(-200%)}
 .skip:focus{transform:none}
 .maplinks{display:inline-flex;flex-wrap:wrap;gap:4px 16px}.maplinks a{font-size:14px;font-weight:600;text-decoration:none;border-bottom:1px solid #ffffff40;padding:4px 0}.maplinks a:hover{border-color:var(--color-neon)}
+.chip{flex:none}

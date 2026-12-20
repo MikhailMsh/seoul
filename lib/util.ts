@@ -58,7 +58,7 @@ export function toKML(places: Place[], catLabel: (c: Category) => string) {
 export function toCSV(places: Place[], catLabel: (c: Category) => string) {
   const q = (s: unknown) => `"${String(s ?? "").replace(/"/g, '""')}"`;
   const head = ["Название", "Корейское", "Английское", "Район", "Категория", "Источник", "Статус", "Широта", "Долгота", "Координаты примерные", "Описание", "Заметка", "Google Maps", "Naver Maps"];
-  const rows = places.map((p) => [p.name, p.nameKo, p.nameEn, p.district, catLabel(p.category), p.source === "personal" ? "Личное" : "Редакция", p.verification === "verified" ? "Проверено" : "Нужно проверить", p.lat, p.lng, p.approx ? "да" : "", p.description, p.note, placeGoogle(p), nmaps(p.query || p.name)].map(q).join(","));
+  const rows = places.map((p) => [p.name, p.nameKo, p.nameEn, p.district, catLabel(p.category), p.source === "personal" ? "Наше место" : "Рекомендация", p.verification === "verified" ? "Проверено" : "Нужно проверить", p.lat, p.lng, p.approx ? "да" : "", p.description, p.note, placeGoogle(p), nmaps(p.query || p.name)].map(q).join(","));
   return "\uFEFF" + [head.map(q).join(","), ...rows].join("\n");
 }
 
