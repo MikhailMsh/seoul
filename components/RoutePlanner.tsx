@@ -34,8 +34,8 @@ export default function RoutePlanner() {
       .rt-food{font-size:12px;color:var(--color-volt);border:1px solid currentColor;border-radius:999px;padding:1px 8px;font-weight:500}
       `}</style>
       <div className="wrap">
-        <SectionHead num="10" title="Готовые маршруты" kicker="Шесть дней — шесть настроений">
-          Каждый маршрут — по порядку, с остановками на еду. Кнопка «Весь маршрут» откроет его целиком в Google Maps.
+        <SectionHead num="10" title="Готовые маршруты" kicker="Шесть готовых дней">
+          Остановки идут по порядку, с перерывами на еду. Кнопка открывает весь маршрут в Google Maps.
         </SectionHead>
         <div className="rt-tabs" role="tablist" aria-label="Маршруты">
           {routes.map((x) => <button key={x.id} role="tab" aria-selected={x.id === id} className="chip" aria-pressed={x.id === id} onClick={() => setId(x.id)}>{x.title}</button>)}

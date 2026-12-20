@@ -6,9 +6,9 @@ import Footer from "@/components/Footer";
 import { RevealInit, Pager } from "@/components/Chrome";
 
 export const metadata: Metadata = {
-  title: { default: "SEOUL — персональный путеводитель", template: "%s · SEOUL" },
+  title: { default: "SEOUL · персональный путеводитель", template: "%s · SEOUL" },
   description: "Личный путеводитель по Сеулу: районы, еда, рынки, мои места на карте, маршруты, приложения и разговорник.",
-  openGraph: { title: "SEOUL — персональный путеводитель", description: "Город, в который хочется возвращаться.", images: ["/img/hero-sm.webp"], locale: "ru_RU" },
+  openGraph: { title: "SEOUL · персональный путеводитель", description: "Город, в который хочется возвращаться.", images: ["/img/hero-sm.webp"], locale: "ru_RU" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#080a09" };
 

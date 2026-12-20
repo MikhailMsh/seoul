@@ -27,7 +27,7 @@ export function Hub() {
       <div className="wrap">
         <header className="sec-head reveal">
           <div className="sec-num">✦</div>
-          <div><h2 id="hub-title" className="sec-title">Путеводитель</h2><p className="lead" style={{ marginTop: 20 }}>Каждый раздел — отдельная страница. Меню всегда сверху, поиск — по кнопке с лупой.</p></div>
+          <div><h2 id="hub-title" className="sec-title">Путеводитель</h2><p className="lead" style={{ marginTop: 20 }}>Одиннадцать разделов. Меню сверху, поиск по кнопке с лупой.</p></div>
         </header>
         <div className="hub">
           {NAV.map((n) => (

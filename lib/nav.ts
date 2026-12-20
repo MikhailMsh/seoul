@@ -2,7 +2,7 @@
 export interface NavItem { href: string; label: string; short?: string; text: string; photo?: string; group: "guide" | "mine" | "practical" }
 
 export const NAV: NavItem[] = [
-  { href: "/districts/", label: "Районы", text: "Девять кварталов — от неона Мёндона до ханоков Пукчона", photo: "/img/bukchon.webp", group: "guide" },
+  { href: "/districts/", label: "Районы", text: "От неона Мёндона до ханоков Пукчона", photo: "/img/bukchon.webp", group: "guide" },
   { href: "/places/", label: "Мои места", text: "Личная коллекция из Google Maps и рекомендации", photo: "/img/ikseon.webp", group: "mine" },
   { href: "/map/", label: "Карта", text: "Все места на Google Maps, экспорт в KML и CSV", photo: "/img/rooftop.webp", group: "mine" },
   { href: "/food/", label: "Еда", text: "11 блюд: что заказывать, сколько стоит, где пробовать", photo: "/img/bbq.webp", group: "guide" },

@@ -57,7 +57,7 @@ export default function SiteHeader() {
       <style>{CSS}</style>
       <header className="hd" data-solid={solid || menu}>
         <div className="hd-in wrap">
-          <Link href="/" className="hd-logo" aria-label="SEOUL — на главную">SEOUL</Link>
+          <Link href="/" className="hd-logo" aria-label="SEOUL, на главную">SEOUL</Link>
           <nav className="hd-nav" aria-label="Основные разделы">
             {NAV.filter((n) => MAIN.includes(n.href)).map((n) => (
               <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</Link>

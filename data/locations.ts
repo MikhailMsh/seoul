@@ -1,4 +1,5 @@
 import type { Place, Category } from "./types";
+import { savedList } from "./savedList";
 
 export const categories: { id: Category; label: string }[] = [
   { id: "cafes", label: "Кафе и кофейни" },
@@ -16,8 +17,8 @@ export const categories: { id: Category; label: string }[] = [
    ЛИЧНЫЕ МЕСТА
    Импортировано из Google Takeout (takeout-20261220T080550Z).
    Из 40 мест в архиве (39 отзывов + 1 сохранённое) в Сеуле
-   оказалось одно. Остальные — Вьетнам, Китай, Гонконг, Малайзия,
-   Сингапур — исключены. Одна запись без координат («Хороший кофе»)
+   оказалось одно. Остальные · Вьетнам, Китай, Гонконг, Малайзия,
+   Сингапур · исключены. Одна запись без координат («Хороший кофе»)
    не может быть надёжно определена и вынесена в «Нужно уточнить».
    Заметки сохранены дословно, без перевода и правок.
    ────────────────────────────────────────────────────────────── */
@@ -30,9 +31,10 @@ export const personalPlaces: Place[] = [
     category: "cafes",
     source: "personal",
     verification: "verified",
-    description: "Кафе в стиле ханока в районе Мапхо (улица Jandari-ro, рядом с Хапчоном и Хондэ).",
+    description: "Кафе в ханоке на Jandari-ro, Мапхо. Пешком от Хапчона и Хондэ.",
+    origin: "Мой отзыв в Google Maps · есть в списке «Favorite places»",
     note:
-      "beautiful hanok-style café that perfectly blends tradition with modern design.\nThe space feels calm and thoughtfully curated, with warm wood details and soft natural light.\nGreat coffee, well-balanced desserts, and a peaceful atmosphere — an ideal spot to slow down and enjoy the moment.\nDefinitely worth a visit if you appreciate aesthetics and quality.",
+      "beautiful hanok-style café that perfectly blends tradition with modern design.\nThe space feels calm and thoughtfully curated, with warm wood details and soft natural light.\nGreat coffee, well-balanced desserts, and a peaceful atmosphere · an ideal spot to slow down and enjoy the moment.\nDefinitely worth a visit if you appreciate aesthetics and quality.",
     noteDate: "2026-02-18",
     rating: 5,
     googleUrl: "https://www.google.com/maps/place//data=!4m2!3m1!1s0x0:0xcadf26537072451c",
@@ -47,7 +49,8 @@ export const personalPlaces: Place[] = [
     category: "review",
     source: "personal",
     verification: "check",
-    description: "Отзыв из архива, но Google не отдал название и координаты места («Невозможно просмотреть место, о котором оставлен отзыв»). Неизвестно, в Сеуле ли оно.",
+    description: "Отзыв из архива без названия и координат. Неизвестно, в Сеуле ли это место.",
+    origin: "Мой отзыв в Google Maps",
     note: "Хороший кофе",
     noteDate: "2025-11-11",
     rating: 5,
@@ -57,7 +60,7 @@ export const personalPlaces: Place[] = [
 ];
 
 /* ──────────────────────────────────────────────────────────────
-   ЛИЧНЫЕ РЕКОМЕНДАЦИИ — редактируемый список.
+   ЛИЧНЫЕ РЕКОМЕНДАЦИИ · редактируемый список.
    Добавляйте сюда места вручную: адреса и детали не выдумываем,
    поэтому всё, что не подтверждено, помечено verification: "check".
    ────────────────────────────────────────────────────────────── */
@@ -69,13 +72,14 @@ export const personalPicks: Place[] = [
     category: "favorites",
     source: "personal",
     verification: "check",
-    description: "Ваша личная рекомендация. Точный адрес и формат места в архиве не найдены — откройте поиск на карте и сохраните правильную точку.",
+    description: "Личная рекомендация. Адреса нет ни в архиве, ни в списке: найдите место на карте и сохраните точку.",
+    origin: "Личная рекомендация",
     query: "House of No. Seoul",
   },
 ];
 
 /* ──────────────────────────────────────────────────────────────
-   РЕДАКЦИОННЫЕ МЕСТА — известные места, которые стоит знать.
+   РЕДАКЦИОННЫЕ МЕСТА · известные места, которые стоит знать.
    Координаты примерные (approx) и нужны только для схемы на сайте;
    ссылки ведут на поиск по названию, а не на выдуманный адрес.
    ────────────────────────────────────────────────────────────── */
@@ -86,7 +90,7 @@ const ed = (
 
 export const editorialPlaces: Place[] = [
   ed("gyeongbokgung", "Дворец Кёнбоккун", "경복궁", "Gyeongbokgung Palace", "samcheong", "sights", 37.5796, 126.977, "Главный дворец династии Чосон. В ханбоке вход бесплатный.", "/img/palace.webp"),
-  ed("changdeokgung", "Дворец Чхандоккун", "창덕궁", "Changdeokgung Palace", "bukchon", "sights", 37.5794, 126.991, "Дворец ЮНЕСКО с Тайным садом (на сад — отдельная экскурсия)."),
+  ed("changdeokgung", "Дворец Чхандоккун", "창덕궁", "Changdeokgung Palace", "bukchon", "sights", 37.5794, 126.991, "Дворец ЮНЕСКО с Тайным садом (на сад · отдельная экскурсия)."),
   ed("bukchon-village", "Деревня Пукчон", "북촌한옥마을", "Bukchon Hanok Village", "bukchon", "sights", 37.5826, 126.983, "Жилой квартал ханоков. Проверьте часы, когда туристам можно гулять.", "/img/bukchon.webp"),
   ed("n-tower", "N Seoul Tower", "N서울타워", "N Seoul Tower", "myeongdong", "sights", 37.5512, 126.9882, "Башня на горе Намсан, лучший закат над городом.", "/img/namsan.webp"),
   ed("mmca", "MMCA Seoul", "국립현대미술관 서울", "MMCA Seoul", "samcheong", "fun", 37.5787, 126.98, "Национальный музей современного искусства рядом с дворцом."),
@@ -106,4 +110,9 @@ export const editorialPlaces: Place[] = [
   ed("ddp", "Dongdaemun Design Plaza", "동대문디자인플라자", "Dongdaemun Design Plaza", "other", "sights", 37.5665, 127.0092, "Футуристичное здание Захи Хадид: выставки внутри, красивая подсветка вечером."),
 ];
 
-export const allPlaces: Place[] = [...personalPlaces, ...personalPicks, ...editorialPlaces];
+// Редакционные места, которые уже есть в личном списке, не дублируем
+const savedNames = new Set(savedList.map((p) => (p.nameEn || p.name).toLowerCase()));
+export const editorialOnly = editorialPlaces.filter((p) => !savedNames.has((p.nameEn || "").toLowerCase()) && !savedNames.has(p.query.replace(/ Seoul$/, "").toLowerCase()));
+
+export { savedList };
+export const allPlaces: Place[] = [...personalPlaces, ...personalPicks, ...savedList, ...editorialOnly];

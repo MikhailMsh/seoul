@@ -148,7 +148,7 @@ export default function ScrollStory() {
               <div ref={set("d" + i + "t")} className="st-dt wrap">
                 <p className="kicker">Район {i + 1} из 3 · <span className="ko">{d.ko}</span></p>
                 <h2 className="display">{d.name}</h2>
-                <p>{d.ru} — {d.text}</p>
+                <p>{d.ru}. {d.text}</p>
                 <Link href={d.href} className="btn btn-sm">Открыть район</Link>
               </div>
             </div>

@@ -19,7 +19,7 @@ export default function AppDirectory() {
       `}</style>
       <div className="wrap">
         <SectionHead num="08" title="Приложения, которые спасут поездку" kicker="Установите до вылета">
-          В Корее своя цифровая экосистема: Google Maps здесь работает плохо, а такси, брони и мессенджер — свои. Ссылки ведут в официальные магазины приложений.
+          Google Maps в Корее работает плохо, такси и брони живут в местных приложениях. Ставьте до вылета.
         </SectionHead>
         <div className="ap">
           {apps.map((a) => (

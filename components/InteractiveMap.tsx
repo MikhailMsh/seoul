@@ -135,8 +135,8 @@ export default function InteractiveMap() {
     <section className="section">
       <style>{CSS}</style>
       <div className="wrap">
-        <SectionHead num="03" title="Сеул на моей карте" kicker="Все места — из одной базы данных">
-          Выберите место в списке или на карте — откроется карточка со ссылками на Google Maps и Naver. Всю коллекцию можно забрать в Google My Maps файлом KML.
+        <SectionHead num="03" title="Сеул на моей карте" kicker="Мои места и рекомендации">
+          Нажмите на место в списке, карта покажет его. Всю коллекцию можно забрать в Google My Maps файлом KML.
         </SectionHead>
 
         <div className="gm">
@@ -183,7 +183,7 @@ export default function InteractiveMap() {
                 <p className="kicker"><span className="ko">{sel.nameKo}</span> {districtById[sel.district]?.ru ?? ""} · {catLabel(sel.category)}</p>
                 {sel.description && <p>{sel.description}</p>}
                 {sel.note && <blockquote>«{sel.note.slice(0, 220)}{sel.note.length > 220 ? "…" : ""}»</blockquote>}
-                {sel.approx && <p className="kicker">Точка на карте примерная — точное место откроется по ссылке.</p>}
+                {sel.approx && <p className="kicker">Точка примерная, точное место откроется по ссылке.</p>}
                 <MapLinks q={sel.query || sel.name} google={placeGoogle(sel)} />
               </div>
             )}
@@ -198,8 +198,8 @@ export default function InteractiveMap() {
                 </ol>
               </div>
               <div className="gm-btns">
-                <button className="btn btn-sm" onClick={() => { if (!download("seoul-places.kml", kml(), "application/vnd.google-earth.kml+xml")) setMsg("Скачивание недоступно — скопируйте"); }}><Download size={14} aria-hidden /> KML ({mapped.length})</button>
-                <button className="btn btn-sm" onClick={() => { if (!download("seoul-places.csv", csv(), "text/csv")) setMsg("Скачивание недоступно — скопируйте"); }}><Download size={14} aria-hidden /> CSV ({all.length})</button>
+                <button className="btn btn-sm" onClick={() => { if (!download("seoul-places.kml", kml(), "application/vnd.google-earth.kml+xml")) setMsg("Скачать не вышло, скопируйте"); }}><Download size={14} aria-hidden /> KML ({mapped.length})</button>
+                <button className="btn btn-sm" onClick={() => { if (!download("seoul-places.csv", csv(), "text/csv")) setMsg("Скачать не вышло, скопируйте"); }}><Download size={14} aria-hidden /> CSV ({all.length})</button>
                 <button className="btn btn-sm" onClick={async () => setMsg((await copyText(kml())) ? "KML скопирован" : "Не удалось скопировать")}><Copy size={14} aria-hidden /> Копировать KML</button>
                 {config.myMapsViewUrl ? <a className="btn btn-sm" href={config.myMapsViewUrl} target="_blank" rel="noopener noreferrer">Открыть мою карту</a> : <a className="btn btn-sm" href={gmaps("Seoul")} target="_blank" rel="noopener noreferrer">Сеул в Google Maps</a>}
               </div>

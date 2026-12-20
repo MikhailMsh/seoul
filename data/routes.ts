@@ -38,12 +38,12 @@ export const routes: Route[] = [
     ],
   },
   {
-    id: "traditional", title: "Традиционный Сеул", lead: "Дворец, ханбок, ханоки и чайная — классика за один день.",
+    id: "traditional", title: "Традиционный Сеул", lead: "Дворец, ханбок, ханоки и чайная за один день.",
     duration: "6–8 часов", transport: "Метро до Gyeongbokgung (линия 3), дальше пешком",
     stops: [
       { name: "Прокат ханбока у дворца", query: "hanbok rental Gyeongbokgung", tip: "В ханбоке вход во дворец бесплатный" },
-      { name: "Дворец Кёнбоккун", query: "Gyeongbokgung Palace", tip: "Смена караула — проверьте расписание" },
-      { name: "Деревня Пукчон", query: "Bukchon Hanok Village", tip: "Говорите тише — тут живут люди" },
+      { name: "Дворец Кёнбоккун", query: "Gyeongbokgung Palace", tip: "Смена караула по расписанию, проверьте заранее" },
+      { name: "Деревня Пукчон", query: "Bukchon Hanok Village", tip: "Говорите тише, тут живут люди" },
       { name: "Обед в Самчхон-доне", query: "Samcheong-dong restaurant", food: true },
       { name: "Чайная в Инсадоне", query: "Insadong traditional tea house", food: true },
     ],
@@ -60,7 +60,7 @@ export const routes: Route[] = [
     ],
   },
   {
-    id: "evening", title: "Вечерний Сеул", lead: "Рынок, река и огни города — маршрут от заката до ночи.",
+    id: "evening", title: "Вечерний Сеул", lead: "Рынок, река и огни города, от заката до ночи.",
     duration: "5–6 часов", transport: "Метро; от Ёыйдо обратно удобнее на такси через Kakao T",
     stops: [
       { name: "Ужин на рынке Кванджан", query: "Gwangjang Market", food: true, tip: "Пиндэтток и мэяк-кимпаб" },

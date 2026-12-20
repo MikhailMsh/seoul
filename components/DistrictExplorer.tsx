@@ -15,8 +15,8 @@ export default function DistrictExplorer() {
     <section className="section">
       <style>{CSS}</style>
       <div className="wrap">
-        <SectionHead num="01" title="Районы Сеула" kicker="Девять кварталов — девять разных городов">
-          Сеул лучше всего понимать по районам: у каждого свой ритм, своя еда и своё лучшее время суток. Раскройте район — там что делать, что есть, куда идти и как добраться.
+        <SectionHead num="01" title="Районы Сеула" kicker="Десять кварталов">
+          У каждого района свой ритм и своё лучшее время суток. Внутри: что делать, что есть и как доехать.
         </SectionHead>
         <div className="dl">
           {districts.map((d, i) => {
@@ -50,7 +50,7 @@ export default function DistrictExplorer() {
                         <ul className="dplaces">
                           {d.places.map((p) => (
                             <li key={p.name}>
-                              <span>{p.name}{p.note && <small> — {p.note}</small>}</span>
+                              <span>{p.name}{p.note && <small> · {p.note}</small>}</span>
                               <MapLinks q={p.query} />
                             </li>
                           ))}

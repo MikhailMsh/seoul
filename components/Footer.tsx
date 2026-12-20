@@ -10,15 +10,15 @@ export default function Footer() {
       <div className="wrap">
         <p className="ft-big" aria-hidden>SEOUL</p>
         <div className="ft-grid">
-          <div><h4>Как читать пометки</h4><p><span className="tag tag-personal">Личное</span> — мои сохранённые места и заметки из Google. <span className="tag tag-editorial">Редакция</span> — известные места для контекста. <span className="tag tag-ok">Проверено</span> / <span className="tag tag-check">Нужно проверить</span> — насколько уверенно можно полагаться на данные.</p></div>
-          <div><h4>Честно о данных</h4><p>Адреса, часы работы и рейтинги здесь не выдумываются. Цены — ориентир. Перед визитом проверяйте место в Naver Map.</p></div>
+          <div><h4>Как читать пометки</h4><p><span className="tag tag-personal">Личное</span> мои отзывы и список Google. <span className="tag tag-editorial">Редакция</span> — известные места для контекста. <span className="tag tag-ok">Проверено</span> / <span className="tag tag-check">Нужно проверить</span> — насколько уверенно можно полагаться на данные.</p></div>
+          <div><h4>Честно о данных</h4><p>Адреса, часы работы и рейтинги здесь не выдумываются. Цены ориентировочные. Перед визитом проверяйте место в Naver Map.</p></div>
           <div><h4>Ваши данные</h4><p>Избранное, чек-лист, курсы и импорт Takeout хранятся только в вашем браузере.</p></div>
         </div>
         <details style={{ marginTop: 32 }}>
           <summary className="kicker" style={{ cursor: "pointer" }}>Авторы фотографий</summary>
           <ul className="ft-cr">
             {Object.entries(photoCredits).map(([k, c]) => (
-              <li key={k}><a href={c.page} target="_blank" rel="noopener noreferrer">{c.title.replace(/^File:/, "")}</a> — {c.artist || "автор не указан"}, {c.license}</li>
+              <li key={k}><a href={c.page} target="_blank" rel="noopener noreferrer">{c.title.replace(/^File:/, "")}</a>: {c.artist || "автор не указан"}, {c.license}</li>
             ))}
           </ul>
         </details>

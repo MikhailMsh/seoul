@@ -3,7 +3,7 @@ import { asset } from "@/lib/asset";
 import { useMemo, useState, useRef } from "react";
 import { Search, Upload, Plus, Minus, Heart, Trash2, Star, FileArchive } from "lucide-react";
 import type { Place, Category } from "@/data/types";
-import { categories, personalPlaces, personalPicks, editorialPlaces } from "@/data/locations";
+import { categories, personalPlaces, personalPicks, savedList, editorialOnly } from "@/data/locations";
 import { districts, districtById } from "@/data/districts";
 import { useFavorites, useImported, useStored, placeGoogle } from "@/lib/util";
 import { importTakeout, type ImportReport } from "@/lib/takeout";
@@ -17,7 +17,7 @@ export function useAllPlaces() {
   const [custom] = useStored<Place[]>("seoul.custom", []);
   return useMemo(() => {
     const seen = new Set<string>();
-    return [...personalPlaces, ...personalPicks, ...custom, ...imported, ...editorialPlaces].filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
+    return [...personalPlaces, ...personalPicks, ...savedList, ...custom, ...imported, ...editorialOnly].filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
   }, [imported, custom]);
 }
 
@@ -31,12 +31,13 @@ export default function LocationCollection() {
   const [dist, setDist] = useState("all");
   const [src, setSrc] = useState<"all" | "personal" | "editorial">("all");
   const [onlyFav, setOnlyFav] = useState(false);
-  const [open, setOpen] = useState<Record<string, boolean>>({ cafes: true, favorites: true, review: true });
+  const [open, setOpen] = useState<Record<string, boolean>>({ cafes: true, food: true });
   const [detail, setDetail] = useState<Place | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [adding, setAdding] = useState(false);
+  const [by, setBy] = useState<"cat" | "dist">("cat");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const list = useMemo(() => {
@@ -50,7 +51,10 @@ export default function LocationCollection() {
     );
   }, [all, q, cat, dist, src, onlyFav, fav]);
 
-  const groups = categories.map((c) => ({ ...c, items: list.filter((p) => p.category === c.id) })).filter((g) => g.items.length);
+  const groups = (by === "cat"
+    ? categories.map((c) => ({ id: c.id as string, label: c.label, items: list.filter((p) => p.category === c.id) }))
+    : [...districts.map((d) => ({ id: d.id, label: d.ru, items: list.filter((p) => p.district === d.id) })), { id: "other", label: "Другие районы", items: list.filter((p) => !districtById[p.district]) }]
+  ).filter((g) => g.items.length);
 
   async function onFile(f?: File | null) {
     if (!f) return;
@@ -68,14 +72,15 @@ export default function LocationCollection() {
       <style>{CSS}</style>
       <div className="wrap">
         <SectionHead num="02" title="Мои места в Сеуле" kicker="Личная коллекция">
-          Здесь — места из моего Google-архива и личные рекомендации. Каждая карточка помечена: <span className="tag tag-personal">Личное</span> — то, что сохранила или оценила я сама, <span className="tag tag-editorial">Редакция</span> — проверенные известные места для контекста.
+          {savedList.length + personalPlaces.filter((p) => p.lat).length} мест из моего списка Google «Favorite places» и отзывов. <span className="tag tag-personal">Личное</span> значит, что место сохранила я. <span className="tag tag-editorial">Редакция</span> добавлена для контекста.
         </SectionHead>
 
-        <div className="lc-report reveal">
-          <FileArchive aria-hidden />
-          <p>
-            <b>Что нашлось в архиве Takeout от 20 декабря 2026.</b> 40 мест: 39 отзывов и 1 сохранённое. В Сеуле из них только одно — кафе <b>Shinleedoga</b> с вашей оценкой 5★ и заметкой. 38 мест за пределами Сеула (Вьетнам, Китай, Гонконг, Малайзия, Сингапур) исключены. Одна запись без названия и координат («Хороший кофе») ушла в «Нужно уточнить». Списков сохранённых мест по Сеулу в архиве нет — если они есть в другом аккаунте, загрузите его архив ниже.
-          </p>
+        <div className="lc-stats reveal">
+          {[
+            [String(savedList.length + 1), "мест в Сеуле из списка и отзывов"],
+            [String(new Set(savedList.map((p) => p.district)).size), "районов"],
+            [String(savedList.filter((p) => p.note).length + 1), "с моими заметками"],
+          ].map(([n, t]) => <div key={t}><b className="display">{n}</b><span>{t}</span></div>)}
         </div>
 
         <div className="lc-tools reveal">
@@ -116,6 +121,11 @@ export default function LocationCollection() {
           <button className="chip" onClick={() => setAdding(true)}><Plus size={14} aria-hidden style={{ display: "inline", verticalAlign: -2 }} /> Добавить своё место</button>
         </div>
 
+        <div className="lc-by" role="group" aria-label="Группировать">
+          <span className="kicker">Группировать:</span>
+          <button className="chip" aria-pressed={by === "cat"} onClick={() => setBy("cat")}>по категориям</button>
+          <button className="chip" aria-pressed={by === "dist"} onClick={() => { setBy("dist"); setOpen({ myeongdong: true, gangnam: true }); }}>по районам</button>
+        </div>
         <div className="lc-groups">
           {groups.length === 0 && <p className="lead">Ничего не найдено. Попробуйте снять фильтры.</p>}
           {groups.map((g) => {
@@ -137,7 +147,7 @@ export default function LocationCollection() {
                         <SourceTags personal={p.source === "personal"} verified={p.verification === "verified"} />
                         <h4 className="display">{p.name}</h4>
                         {(p.nameKo || p.nameEn) && <p className="lc-alt"><span className="ko">{p.nameKo}</span>{p.nameKo && p.nameEn && p.nameEn !== p.name ? " · " : ""}{p.nameEn !== p.name ? p.nameEn : ""}</p>}
-                        <p className="lc-dist">{districtById[p.district]?.ru ?? "Другой район"}</p>
+                        <p className="lc-dist">{districtById[p.district]?.ru ?? "Другой район"}{p.origin ? ` · ${p.origin.replace("Список «Favorite places»", "из списка")}` : ""}</p>
                         {p.note && <blockquote>{p.rating ? <span className="lc-stars" aria-label={`Моя оценка ${p.rating} из 5`}>{"★".repeat(p.rating)}</span> : null}«{p.note.length > 140 ? p.note.slice(0, 140) + "…" : p.note}»</blockquote>}
                         {!p.note && p.description && <p className="lc-desc">{p.description}</p>}
                         <div className="lc-act">
@@ -170,7 +180,8 @@ export default function LocationCollection() {
                 {detail.noteDate && <p className="kicker">Оставлена {new Date(detail.noteDate + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })} · без изменений из Google Maps</p>}
               </>
             )}
-            {detail.approx && <p className="kicker">Координаты на схеме примерные; ссылки ведут на поиск по названию.</p>}
+            {detail.origin && <p className="kicker">Источник: {detail.origin}</p>}
+            {detail.approx && <p className="kicker">Точка примерная, ссылки ведут на поиск по названию.</p>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
               <MapLinks q={detail.query || detail.name} google={placeGoogle(detail)} small={false} />
               <FavButton id={detail.id} label={detail.name} />
@@ -201,7 +212,7 @@ function AddForm({ onSave }: { onSave: (p: Place) => void }) {
       style={{ display: "grid", gap: 12 }}
     >
       <h3 className="display" style={{ fontSize: 40, margin: 0 }}>Своё место</h3>
-      <p className="kicker" style={{ margin: 0 }}>Сохраняется только в этом браузере. Например, ваши любимые места вокруг Самчхон-дона.</p>
+      <p className="kicker" style={{ margin: 0 }}>Сохраняется только в этом браузере.</p>
       <input className="field" id="af-name" required placeholder="Название" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <select className="field" id="af-dist" value={f.district} onChange={(e) => setF({ ...f, district: e.target.value })} aria-label="Район">
         {districts.map((d) => <option key={d.id} value={d.id}>{d.ru}</option>)}<option value="other">Другой</option>
@@ -218,6 +229,9 @@ function AddForm({ onSave }: { onSave: (p: Place) => void }) {
 
 const CSS = `
 .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.lc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#ffffff1a;border:1px solid #ffffff1a;margin-bottom:28px}
+.lc-stats div{background:var(--color-ink);padding:20px}.lc-stats b{display:block;font-size:clamp(44px,6vw,80px);line-height:1;color:var(--color-neon);font-weight:500}.lc-stats span{color:var(--color-mute);font-size:14px}
+.lc-by{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
 .lc-report{display:flex;gap:16px;align-items:flex-start;padding:20px;border-left:2px solid var(--color-neon);background:#ff3d7f0d;margin-bottom:24px;color:#d9d4ca}
 .lc-report svg{flex:none;color:var(--color-neon)}.lc-report p{margin:0}
 .lc-tools{display:grid;gap:12px;margin-bottom:28px}

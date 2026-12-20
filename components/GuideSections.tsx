@@ -20,7 +20,7 @@ export function Markets() {
       `}</style>
       <div className="wrap">
         <SectionHead num="05" title="Рынки" kicker="Где Сеул ест по-настоящему">
-          Рынок — самый быстрый способ попробовать всё сразу и увидеть город без глянца.
+          На рынке можно попробовать всё за один обед.
         </SectionHead>
         <div className="mk">
           {markets.map((m) => (
@@ -57,7 +57,7 @@ export function Lifestyle() {
       `}</style>
       <div className="wrap">
         <SectionHead num="06" title="Кафе и лайфстайл" kicker="Кофе, дизайн, бумага и фотобудки">
-          Сеул — город, где в кафе ходят смотреть интерьер, а в книжный — за канцелярией. Куда идти за этим настроением.
+          В Сеуле в кафе ходят ради интерьера, а в книжный ради канцелярии.
         </SectionHead>
         <div className="ls">
           <figure className="photo ls-ph reveal" style={{ margin: 0 }}><img src={asset("/img/bookstore.webp")} alt="Большой книжный магазин в Сеуле" loading="lazy" /></figure>

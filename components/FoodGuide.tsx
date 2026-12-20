@@ -12,7 +12,7 @@ export default function FoodGuide() {
       <style>{CSS}</style>
       <div className="wrap">
         <SectionHead num="04" title="Корейская еда" kicker="Что заказывать и где пробовать">
-          Одиннадцать вещей, ради которых стоит прилететь голодным. Цены — ориентир на 2025–2026 годы: в туристических местах дороже, на рынках дешевле.
+          Одиннадцать блюд, ради которых стоит прилететь голодным. Цены примерные: в туристических местах дороже, на рынках дешевле.
         </SectionHead>
         <div className="fd-chips" role="group" aria-label="Тип еды">
           <button className="chip" aria-pressed={cat === "all"} onClick={() => setCat("all")}>Всё</button>

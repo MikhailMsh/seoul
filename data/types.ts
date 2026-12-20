@@ -35,6 +35,7 @@ export interface Place {
   lng?: number;
   approx?: boolean;
   photo?: string;
+  origin?: string;         // откуда место: отзыв, список Google и т.п.
 }
 
 export interface District {
