@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Heart, X, MapPin, Navigation } from "lucide-react";
+import { Heart, X } from "lucide-react";
 import { gmaps, nmaps, useFavorites } from "@/lib/util";
 
 /** Плавное появление при скролле (IntersectionObserver на всю страницу) */
@@ -21,9 +21,7 @@ export function useRevealAll() {
 export function SectionHead({ num, title, kicker, children }: { num: string; title: string; kicker?: string; children?: ReactNode }) {
   return (
     <header className="sec-head reveal">
-      <div className="sec-num">{num}</div>
       <div>
-        {kicker && <p className="kicker" style={{ margin: "0 0 12px" }}>{kicker}</p>}
         <h2 className="sec-title">{title}</h2>
         {children && <div className="lead" style={{ marginTop: 20 }}>{children}</div>}
       </div>
@@ -31,12 +29,11 @@ export function SectionHead({ num, title, kicker, children }: { num: string; tit
   );
 }
 
-export function MapLinks({ q, google, small = true }: { q: string; google?: string; small?: boolean }) {
-  const c = small ? "btn btn-sm" : "btn";
+export function MapLinks({ q, google }: { q: string; google?: string; small?: boolean }) {
   return (
-    <span style={{ display: "inline-flex", gap: 8, flexWrap: "wrap" }}>
-      <a className={c} href={google || gmaps(q)} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden /> Google Maps</a>
-      <a className={c} href={nmaps(q)} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden /> Naver Map</a>
+    <span className="maplinks">
+      <a href={google || gmaps(q)} target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+      <a href={nmaps(q)} target="_blank" rel="noopener noreferrer">Naver Map ↗</a>
     </span>
   );
 }

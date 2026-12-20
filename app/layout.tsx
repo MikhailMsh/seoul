@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="claude:search" content="Кинематографичный персональный путеводитель по Сеулу на русском: прокрутка открывает ночную неоновую улицу, районы и личные места. Дальше — районы, еда, рынки, карта с экспортом KML, маршруты, приложения, разговорник с озвучкой и чек-лист поездки. Похоже на независимый тревел-журнал." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap&subset=cyrillic" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" />
         <link rel="preload" as="image" href={asset("/img/hero-center.webp")} />
       </head>
       <body>

@@ -1,35 +1,29 @@
 "use client";
 /**
- * Вступление. Фото разрезано на три реальных куска (left / center / right),
- * которые в покое складываются в исходный кадр без швов. При скролле
- * боковые панели расходятся, как двери, а центр — улица — приближается.
- * Никаких полупрозрачных копий одного кадра, размытия и бликов:
- * только transform и opacity, по одному движению за раз.
+ * Вступление. Кадр остаётся цельным: внизу лежит та же фотография,
+ * но «выключенная» (темнее и бледнее). Поверх неё — светлые слои того же
+ * снимка с мягкими масками: левые вывески, правые вывески, центр улицы.
+ * В покое они точно совпадают с основой, поэтому кадр выглядит как оригинал.
+ * При прокрутке камера «входит» в улицу: вывески расходятся к краям домов
+ * и гаснут, центр приближается, город уходит в темноту следующего раздела.
  */
-import { asset } from "@/lib/asset";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowDown, MapPin } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import { asset } from "@/lib/asset";
 
-// Фазы (px прокрутки внутри сцены)
-const P = { title: 500, doors: 1300, districts: 2400, saved: 3100, end: 3400 };
+const END = 1700; // длина сцены в px прокрутки
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const inOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-const DISTRICTS = [
-  { name: "MYEONGDONG", ru: "Мёндон", ko: "명동", text: "Неон, косметика и уличная еда до ночи", img: "/img/myeongdong.webp", href: "/districts/#district-myeongdong" },
-  { name: "SEONGSU", ru: "Сонсу", ko: "성수", text: "Фабрики, ставшие кофейнями и поп-апами", img: "/img/seongsu.webp", href: "/districts/#district-seongsu" },
-  { name: "HONGDAE", ru: "Хондэ", ko: "홍대", text: "Музыка на улицах, винтаж и молодость", img: "/img/hero-sm.webp", href: "/districts/#district-hongdae" },
-];
-const SAVED = [
-  { name: "Shinleedoga", where: "Мапхо · рядом с Хондэ", tag: "Из моего архива", img: null as string | null },
-  { name: "House of No.", where: "Самчхон-дон", tag: "Моя рекомендация", img: null },
-  { name: "Ханоки Иксон-дона", where: "Чонно", tag: "Редакция", img: "/img/ikseon.webp" },
-  { name: "Рынок Кванджан", where: "Чонно", tag: "Редакция", img: "/img/gwangjang.webp" },
-];
+// Мягкие маски светлых слоёв (в процентах кадра)
+const MASKS = {
+  left: "radial-gradient(ellipse 30% 62% at 15% 42%, #000 48%, transparent 78%)",
+  right: "radial-gradient(ellipse 27% 56% at 85% 36%, #000 48%, transparent 78%)",
+  street: "radial-gradient(ellipse 30% 62% at 50% 66%, #000 46%, transparent 80%)",
+};
 
 export default function ScrollStory() {
   const root = useRef<HTMLElement>(null);
@@ -37,76 +31,56 @@ export default function ScrollStory() {
   const set = (k: string) => (n: HTMLElement | null) => { el.current[k] = n; };
   const [reduced, setReduced] = useState(false);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-  }, []);
+  useEffect(() => { setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
 
   useEffect(() => {
     if (reduced) return;
     const R = root.current!, E = el.current;
-    let target = 0, cur = 0, raf = 0, running = false, px = 0, tx = 0;
+    let target = 0, cur = 0, raf = 0, running = false, px = 0, py = 0, tx = 0, ty = 0;
     const st = (k: string, tf: string | null, o?: number) => {
       const n = E[k]; if (!n) return;
       if (tf !== null) n.style.transform = tf;
-      if (o !== undefined) { n.style.opacity = String(o); n.style.visibility = o < 0.01 ? "hidden" : "visible"; }
+      if (o !== undefined) n.style.opacity = String(o);
     };
-    const read = () => { target = clamp(-R.getBoundingClientRect().top, 0, P.end); };
-
+    const read = () => { target = clamp(-R.getBoundingClientRect().top, 0, END); };
     const frame = () => {
-      cur += (target - cur) * 0.12;
-      px += (tx - px) * 0.08;
+      cur += (target - cur) * 0.1;
+      px += (tx - px) * 0.06; py += (ty - py) * 0.06;
       if (Math.abs(target - cur) < 0.2) cur = target;
-      const s = cur;
+      const s = cur, mx = px * 10, my = py * 6;
 
-      // 1. Заголовок уходит вверх, кадр чуть приближается
-      const t1 = ease(range(s, 0, P.title));
-      st("title", `translate3d(0,${-t1 * 18}vh,0)`, 1 - t1);
-      st("cue", null, 1 - range(s, 0, 120));
+      // камера: общий наезд
+      const cam = 1 + ease(range(s, 0, END)) * 0.16;
+      st("base", `translate3d(${-mx * 0.3}px,${-my * 0.3}px,0) scale(${cam})`);
+      // 1. полный светлый кадр гаснет по краям → остаются вывески и улица
+      st("full", `translate3d(${-mx * 0.3}px,${-my * 0.3}px,0) scale(${cam})`, 1 - inOut(range(s, 60, 520)));
+      // 2. вывески уходят к краям домов и гаснут
+      const sign = inOut(range(s, 380, 1150));
+      st("left", `translate3d(${-sign * 9 - mx * 0.09}vw,${-sign * 2}vh,0) scale(${cam + sign * 0.14})`, 1 - range(s, 700, 1150));
+      st("right", `translate3d(${sign * 9 - mx * 0.09}vw,${-sign * 2}vh,0) scale(${cam + sign * 0.14})`, 1 - range(s, 700, 1150));
+      // 3. улица приближается, потом тоже уходит в ночь
+      const walk = inOut(range(s, 300, 1500));
+      st("street", `translate3d(${-mx * 0.5}px,${walk * 3}vh,0) scale(${cam + walk * 0.32})`, 1 - range(s, 1150, 1560));
+      // общий уход в темноту следующего раздела
+      st("night", null, inOut(range(s, 1050, 1650)) * 0.9);
 
-      // 2. Двери: боковые панели расходятся, улица приближается
-      const t2 = inOut(range(s, P.title - 100, P.doors));
-      const zoom = 1 + t1 * 0.05;
-      st("frame", `translate(-50%,-50%) scale(${zoom})`);
-      st("left", `translate3d(${-t2 * 105}%,0,0)`);
-      st("right", `translate3d(${t2 * 105}%,0,0)`);
-      st("center", `translate3d(${px * 6}px,0,0) scale(${1 + t2 * 0.55})`);
-      const dark = range(s, P.doors - 350, P.doors + 50);
-      st("dim", null, dark * 0.78);
-      const t3 = ease(range(s, P.doors - 250, P.doors + 50));
-      const out2 = range(s, P.doors + 250, P.doors + 420);
-      st("intro", `translate3d(0,${(1 - t3) * 30}px,0)`, t3 * (1 - out2));
-      // кадр уходит в темноту перед районами
-      st("photo", null, 1 - range(s, P.doors + 300, P.doors + 480));
+      // титул
+      const t1 = ease(range(s, 0, 560));
+      st("title", `translate3d(0,${-t1 * 8}vh,0)`, 1 - range(s, 120, 560));
+      st("cue", null, 1 - range(s, 0, 140));
+      // короткое редакционное вступление
+      const ti = ease(range(s, 620, 980)), to = range(s, 1250, 1520);
+      st("intro", `translate3d(0,${(1 - ti) * 24 - to * 20}px,0)`, ti * (1 - to));
 
-      // 3. Районы — строго по одному, без наложения
-      const span = (P.districts - (P.doors + 420)) / DISTRICTS.length;
-      DISTRICTS.forEach((_, i) => {
-        const a = P.doors + 420 + i * span;
-        const tin = ease(range(s, a, a + span * 0.3));
-        const tout = range(s, a + span * 0.78, a + span);
-        st("d" + i, null, tin * (1 - tout));
-        st("d" + i + "p", `scale(${1.08 - tin * 0.08})`);
-        st("d" + i + "t", `translate3d(0,${(1 - tin) * 30}px,0)`);
-      });
-      const dp = range(s, P.doors + 420, P.districts);
-      st("dbar", `scaleX(${dp})`, dp > 0 && dp < 1 ? 1 : 0);
-
-      // 4. Сохранённые места
-      const t4 = range(s, P.districts, P.saved);
-      st("saved", null, t4 > 0 ? 1 : 0);
-      E.saved?.querySelectorAll<HTMLElement>("[data-card]").forEach((n, i) => {
-        const t = ease(range(s, P.districts + i * 90, P.districts + 300 + i * 90));
-        n.style.opacity = String(t); n.style.transform = `translate3d(0,${(1 - t) * 40}px,0)`;
-      });
-      st("savedTitle", null, ease(range(s, P.districts - 40, P.districts + 200)));
-
-      if (Math.abs(target - cur) > 0.1 || Math.abs(tx - px) > 0.002) raf = requestAnimationFrame(frame);
+      if (Math.abs(target - cur) > 0.1 || Math.abs(tx - px) > 0.002 || Math.abs(ty - py) > 0.002) raf = requestAnimationFrame(frame);
       else running = false;
     };
     const kick = () => { if (!running) { running = true; raf = requestAnimationFrame(frame); } };
     const onScroll = () => { read(); kick(); };
-    const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { tx = e.clientX / window.innerWidth - 0.5; kick(); } };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX / window.innerWidth - 0.5; ty = e.clientY / window.innerHeight - 0.5; kick();
+    };
     read(); cur = target; kick();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -114,59 +88,36 @@ export default function ScrollStory() {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); window.removeEventListener("pointermove", onMove); };
   }, [reduced]);
 
+  const layer = (k: string, src: string, srcSm: string, mask?: string, alt = "") => (
+    <div ref={set(k)} className="hs-layer" style={mask ? { WebkitMaskImage: mask, maskImage: mask } : undefined}>
+      <picture>
+        <source media="(max-width: 760px)" srcSet={asset(srcSm)} />
+        <img src={asset(src)} alt={alt} aria-hidden={alt ? undefined : true} fetchPriority="high" decoding="async" />
+      </picture>
+    </div>
+  );
+
   return (
-    <section ref={root} className={reduced ? "st st-static" : "st"} aria-label="Вступление">
+    <section ref={root} className={reduced ? "hs hs-static" : "hs"} aria-label="Сеул">
       <style>{CSS}</style>
-      <div className="st-stage">
-        <div ref={set("photo")} className="st-photo">
-          <div ref={set("frame")} className="st-frame">
-            <div ref={set("center")} className="st-p st-c"><img src={asset("/img/hero-center.webp")} alt="Ночная улица Сеула: неоновые вывески и прохожие" fetchPriority="high" /></div>
-            <div ref={set("left")} className="st-p st-l"><img src={asset("/img/hero-left.webp")} alt="" fetchPriority="high" /></div>
-            <div ref={set("right")} className="st-p st-r"><img src={asset("/img/hero-right.webp")} alt="" fetchPriority="high" /></div>
-          </div>
-          <div ref={set("dim")} className="st-dim" aria-hidden />
-          <div className="st-vig" aria-hidden />
-        </div>
+      <div className="hs-stage">
+        {layer("base", "/img/hero-dark.webp", "/img/hero-dark-sm.webp")}
+        {layer("street", "/img/hero.webp", "/img/hero-sm.webp", MASKS.street)}
+        {layer("left", "/img/hero.webp", "/img/hero-sm.webp", MASKS.left)}
+        {layer("right", "/img/hero.webp", "/img/hero-sm.webp", MASKS.right)}
+        {layer("full", "/img/hero.webp", "/img/hero-sm.webp", undefined, "Ночная улица Сеула: неоновые вывески, прохожие и курьер на мопеде")}
+        <div className="hs-shade" aria-hidden />
+        <div ref={set("night")} className="hs-night" aria-hidden />
 
-        <div ref={set("title")} className="st-title">
-          <h1 className="display">SEOUL</h1>
-          <p>Город, в который хочется возвращаться</p>
+        <div ref={set("title")} className="hs-title wrap">
+          <p className="hs-kicker"><span className="ko">서울</span>Путеводитель по Сеулу</p>
+          <h1>SEOUL</h1>
         </div>
-        <div ref={set("cue")} className="st-cue"><ArrowDown size={16} aria-hidden /> Листайте</div>
+        <div ref={set("cue")} className="hs-cue"><ArrowDown size={16} aria-hidden /> Листайте</div>
 
-        <div ref={set("intro")} className="st-intro wrap">
-          <p className="kicker">서울 · Личный путеводитель</p>
+        <div ref={set("intro")} className="hs-intro wrap">
           <h2 className="display">Шестисотлетние дворцы и кофейни, открывшиеся на прошлой неделе.</h2>
-          <p className="lead">Районы, еда, маршруты и места, которые я сохранила для себя. С честными пометками: где мой личный опыт, а где проверенная информация.</p>
-        </div>
-
-        <div className="st-dist">
-          <div className="st-bar"><span ref={set("dbar")} /></div>
-          {DISTRICTS.map((d, i) => (
-            <div key={d.name} ref={set("d" + i)} className="st-d">
-              <div className="st-dp"><img ref={set("d" + i + "p")} src={asset(d.img)} alt={`${d.ru}: атмосфера района`} loading="lazy" /></div>
-              <div ref={set("d" + i + "t")} className="st-dt wrap">
-                <p className="kicker">Район {i + 1} из 3 · <span className="ko">{d.ko}</span></p>
-                <h2 className="display">{d.name}</h2>
-                <p>{d.ru}. {d.text}</p>
-                <Link href={d.href} className="btn btn-sm">Открыть район</Link>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div ref={set("saved")} className="st-saved wrap">
-          <h2 ref={set("savedTitle")} className="display">Места, которые я сохранила</h2>
-          <div className="st-grid">
-            {SAVED.map((c) => (
-              <Link key={c.name} data-card href="/places/" className="st-card">
-                {c.img ? <img src={asset(c.img)} alt="" loading="lazy" /> : <div className="st-blank"><MapPin aria-hidden /></div>}
-                <span className={c.tag === "Редакция" ? "tag tag-editorial" : "tag tag-personal"}>{c.tag}</span>
-                <strong>{c.name}</strong>
-                <small>{c.where}</small>
-              </Link>
-            ))}
-          </div>
+          <p className="lead">Районы, еда, наши сохранённые места и всё, что пригодится в дороге.</p>
         </div>
       </div>
     </section>
@@ -174,49 +125,20 @@ export default function ScrollStory() {
 }
 
 const CSS = `
-.st{position:relative;height:calc(${P.end}px + 100svh);background:var(--color-ink)}
-.st-stage{position:sticky;top:0;height:100svh;overflow:hidden}
-.st-photo{position:absolute;inset:0;background:var(--color-ink)}
-.st-frame{position:absolute;left:50%;top:50%;width:max(100vw,150.03svh);height:max(100svh,66.65vw);transform:translate(-50%,-50%);will-change:transform}
-.st-p{position:absolute;top:0;bottom:0;will-change:transform;overflow:hidden}
-.st-p img{width:100%;height:100%;object-fit:fill;display:block}
-.st-l{left:0;width:calc(34% + 1px);box-shadow:12px 0 40px #000c}
-.st-c{left:34%;width:32%;transform-origin:50% 62%}
-.st-r{left:66%;width:34%;box-shadow:-12px 0 40px #000c}
-.st-dim{position:absolute;inset:0;background:var(--color-ink);opacity:0}
-.st-vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#080a09b3 0%,transparent 18%,transparent 62%,#080a09 100%)}
-.st-title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:16px;will-change:transform,opacity}
-.st-title h1{font-size:clamp(96px,24vw,380px);margin:0;line-height:.85;text-shadow:0 4px 60px #000a}
-.st-title p{margin:12px 0 0;font-family:var(--font-display);font-style:italic;font-size:clamp(18px,2.2vw,26px);text-shadow:0 2px 20px #000}
-.st-cue{position:absolute;left:50%;bottom:28px;translate:-50% 0;display:flex;gap:8px;align-items:center;font-size:13px;color:#d9d4ca}
-.st-intro{position:absolute;left:0;right:0;bottom:clamp(48px,12vh,140px);opacity:0;visibility:hidden}
-.st-intro h2{font-size:clamp(36px,5.6vw,80px);margin:12px 0 20px;max-width:15ch}
-.st-dist{position:absolute;inset:0;pointer-events:none}
-.st-bar{position:absolute;left:16px;right:16px;top:76px;height:2px}
-.st-bar span{display:block;height:100%;background:var(--color-neon);transform-origin:0 50%;transform:scaleX(0);opacity:0}
-.st-d{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:auto}
-.st-dp{position:absolute;inset:0;overflow:hidden}
-.st-dp img{width:100%;height:100%;object-fit:cover;will-change:transform}
-.st-dp::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080a09f0 0%,#080a0999 35%,#080a0933 70%,#080a0980 100%)}
-.st-dt{position:absolute;left:0;right:0;bottom:clamp(40px,10vh,110px)}
-.st-dt h2{font-size:clamp(54px,11vw,180px);margin:6px 0 10px;line-height:.9;overflow-wrap:anywhere}
-.st-dt p{margin:0 0 16px;font-size:clamp(16px,1.6vw,20px);color:#e8e2d7}
-.st-saved{position:absolute;left:0;right:0;top:50%;translate:0 -46%;opacity:0;visibility:hidden}
-.st-saved h2{font-size:clamp(40px,6vw,92px);margin:0 0 clamp(20px,4vh,40px);max-width:14ch}
-.st-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.st-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;background:#101211;border:1px solid #ffffff1a;padding:12px 12px 16px;opacity:0;transition:border-color .3s}
-.st-card:hover{border-color:#ffffff59}
-.st-card img,.st-blank{width:100%;aspect-ratio:4/3;object-fit:cover}
-.st-blank{display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#ff3d7f33,#101211 70%);color:var(--color-neon)}
-.st-card .tag{align-self:flex-start}
-.st-card strong{font-family:var(--font-display);font-size:26px;font-weight:500;line-height:1.05}
-.st-card small{color:var(--color-mute)}
-@media(max-width:760px){.st-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.st-card{padding:8px 8px 12px}.st-card strong{font-size:19px}.st-dt h2{font-size:12.5vw}}
-@media(max-width:760px) and (max-height:720px){.st-card small{display:none}}
-.st-static{height:auto}.st-static .st-stage{position:relative;height:auto;overflow:visible}
-.st-static .st-photo{position:relative;height:100svh}
-.st-static .st-title{height:100svh;top:0}
-.st-static .st-intro,.st-static .st-saved,.st-static .st-d,.st-static .st-card{position:relative;opacity:1;visibility:visible;translate:none;inset:auto}
-.st-static .st-dist{position:relative}.st-static .st-d{height:80svh}.st-static .st-cue,.st-static .st-bar{display:none}
-.st-static .st-intro,.st-static .st-saved{padding-block:64px}
+.hs{position:relative;height:calc(${END}px + 100svh);background:var(--color-ink)}
+.hs-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
+.hs-layer{position:absolute;inset:0;will-change:transform,opacity;transform-origin:50% 62%}
+.hs-layer img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.hs-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#080a09b3 0%,#080a0900 22%,#080a0900 45%,#080a09cc 78%,#080a09 100%)}
+.hs-night{position:absolute;inset:0;background:var(--color-ink);opacity:0;pointer-events:none}
+.hs-title{position:absolute;left:0;right:0;bottom:clamp(56px,11vh,120px);will-change:transform,opacity}
+.hs-title h1{margin:0;font:800 clamp(88px,21vw,340px)/.8 var(--font-sans);letter-spacing:-.055em;color:var(--color-cream);margin-left:-.05em}
+.hs-kicker{display:flex;gap:14px;align-items:baseline;margin:0 0 clamp(10px,2vw,22px);font-size:clamp(15px,1.5vw,19px);font-weight:600;color:var(--color-cream)}
+.hs-kicker .ko{color:var(--color-neon);font-weight:700}
+.hs-cue{position:absolute;right:clamp(16px,4vw,40px);bottom:28px;display:flex;gap:8px;align-items:center;font-size:13px;color:#d9d4ca}
+.hs-intro{position:absolute;left:0;right:0;bottom:clamp(56px,14vh,150px);opacity:0}
+.hs-intro h2{font-size:clamp(34px,5vw,68px);margin:0 0 18px;max-width:16ch;line-height:1}
+.hs-static{height:auto}.hs-static .hs-stage{position:relative;height:100svh}
+.hs-static .hs-intro{display:none}
+@media(max-width:760px){.hs-cue{display:none}}
 `;

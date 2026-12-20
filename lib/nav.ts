@@ -1,25 +1,16 @@
 // Структура сайта: одна точка правды для меню, хаба и пагинации
-export interface NavItem { href: string; label: string; short?: string; text: string; photo?: string; group: "guide" | "mine" | "practical" }
+export type ArtKey = "places" | "districts" | "apps" | "phrases" | "trip" | "quiz" | "food";
+export interface NavItem { href: string; label: string; text: string; art?: ArtKey; tone?: string; main: boolean }
 
 export const NAV: NavItem[] = [
-  { href: "/districts/", label: "Районы", text: "От неона Мёндона до ханоков Пукчона", photo: "/img/bukchon.webp", group: "guide" },
-  { href: "/places/", label: "Мои места", text: "Личная коллекция из Google Maps и рекомендации", photo: "/img/ikseon.webp", group: "mine" },
-  { href: "/map/", label: "Карта", text: "Все места на Google Maps, экспорт в KML и CSV", photo: "/img/rooftop.webp", group: "mine" },
-  { href: "/food/", label: "Еда", text: "11 блюд: что заказывать, сколько стоит, где пробовать", photo: "/img/bbq.webp", group: "guide" },
-  { href: "/markets/", label: "Рынки", text: "Кванджан, Намдэмун и уличная еда Мёндона", photo: "/img/gwangjang.webp", group: "guide" },
-  { href: "/lifestyle/", label: "Кафе и лайфстайл", short: "Кафе", text: "Кофе, пекарни, концепт-сторы, канцелярия", photo: "/img/bookstore.webp", group: "guide" },
-  { href: "/todo/", label: "Чем заняться", short: "Занятия", text: "Ханбок, чимчильбан, дворцы, смотровые", photo: "/img/hanbok.webp", group: "guide" },
-  { href: "/routes/", label: "Маршруты", text: "Шесть готовых дней с остановками на еду", photo: "/img/palace.webp", group: "guide" },
-  { href: "/apps/", label: "Приложения", text: "Naver Map, Papago, Kakao T и ещё 7 нужных", group: "practical" },
-  { href: "/phrases/", label: "Разговорник", text: "Фразы с озвучкой и кнопкой «копировать»", group: "practical" },
-  { href: "/tools/", label: "В дорогу", text: "Чек-лист, цены, конвертер вон, сезоны, транспорт", group: "practical" },
+  { href: "/places/", label: "Наши места", text: "73 кафе, ресторана и прогулки, которые мы сохранили. Все на одной карте.", art: "places", tone: "#1c0b12", main: true },
+  { href: "/districts/", label: "Районы", text: "Десять кварталов: что делать, что есть и когда идти.", art: "districts", tone: "#120f1f", main: true },
+  { href: "/food/", label: "Еда и рынки", text: "Что заказывать, сколько стоит и на каком рынке пробовать.", art: "food", tone: "#1c0d0b", main: true },
+  { href: "/apps/", label: "Приложения", text: "Карты, такси и переводчик со ссылками на установку.", art: "apps", tone: "#08161c", main: true },
+  { href: "/phrases/", label: "Разговорник", text: "Хангыль, произношение и перевод. С озвучкой.", art: "phrases", tone: "#1a170a", main: true },
+  { href: "/tools/", label: "Перед поездкой", text: "Связь, транспорт, оплата, цены и чек-лист.", art: "trip", tone: "#0a1a12", main: true },
+  { href: "/quiz/", label: "Проверь себя", text: "Восемь вопросов о том, как устроена жизнь в Корее.", art: "quiz", tone: "#1c120a", main: true },
+  { href: "/routes/", label: "Маршруты", text: "Шесть готовых дней с остановками на еду.", main: false },
+  { href: "/lifestyle/", label: "Кафе и лайфстайл", text: "Кофе, пекарни, косметика, концепт-сторы.", main: false },
+  { href: "/todo/", label: "Чем заняться", text: "Ханбок, чимчильбан, дворцы, смотровые.", main: false },
 ];
-
-export const GROUPS: { id: NavItem["group"]; label: string }[] = [
-  { id: "guide", label: "Путеводитель" },
-  { id: "mine", label: "Моё" },
-  { id: "practical", label: "Практика" },
-];
-
-/** Путь с учётом префикса (для превью в подпапке) */
-export const withBase = (p: string) => p;

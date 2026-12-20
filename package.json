@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "fflate": "^0.8.2",
+    "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^1.5.3",
     "lucide-react": "0.544.0",
     "next": "15.5.4",
     "react": "19.1.1",
@@ -16,6 +18,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.13",
+    "@types/leaflet": "^1.9.12",
+    "@types/leaflet.markercluster": "^1.5.4",
     "@types/node": "22.18.6",
     "@types/react": "19.1.13",
     "postcss": "8.5.6",

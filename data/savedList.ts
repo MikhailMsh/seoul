@@ -1,4 +1,5 @@
 import type { Place } from "./types";
+import { placeNotes } from "./placeNotes";
 
 /* Список Google Maps «Favorite places» (https://maps.app.goo.gl/fhDGLDiMWssEqQxaA).
    Из 411 мест в Сеуле 80. Исключены: домашний адрес, безымянные адреса
@@ -79,4 +80,16 @@ const raw: Raw[] = [
   { id: "fav-lotte-outlets-seoul-station-72", name: "LOTTE OUTLETS Seoul Station", district: "myeongdong", category: "shopping", description: "LOTTE OUTLETS Seoul Station, 405 Hangang-daero, Yongsan District, Seoul", googleUrl: "https://maps.google.com/?cid=1066821155644237596", query: "LOTTE OUTLETS Seoul Station Seoul", lat: 37.554477, lng: 126.970667 },
 ];
 
-export const savedList: Place[] = raw.map((p) => ({ ...p, source: "personal", verification: "verified", origin: "Список «Favorite places»" }));
+export const savedList: Place[] = raw.map((p) => {
+  const n = placeNotes[p.name];
+  return {
+    ...p,
+    name: n?.name ?? p.name,
+    nameKo: p.nameKo,
+    address: p.description,
+    description: n?.d,
+    source: "personal",
+    verification: n?.check ? "check" : "verified",
+    origin: "Наш список в Google Maps",
+  };
+});

@@ -31,10 +31,11 @@ export const personalPlaces: Place[] = [
     category: "cafes",
     source: "personal",
     verification: "verified",
-    description: "Кафе в ханоке на Jandari-ro, Мапхо. Пешком от Хапчона и Хондэ.",
-    origin: "Мой отзыв в Google Maps · есть в списке «Favorite places»",
+    description: "Кафе в ханоке на Jandari-ro: дерево, мягкий свет, хороший кофе и десерты. Пешком от Хапчона и Хондэ.",
+    address: "20-12 Jandari-ro, Mapo-gu",
+    origin: "Наш отзыв в Google Maps, 5 из 5",
     note:
-      "beautiful hanok-style café that perfectly blends tradition with modern design.\nThe space feels calm and thoughtfully curated, with warm wood details and soft natural light.\nGreat coffee, well-balanced desserts, and a peaceful atmosphere · an ideal spot to slow down and enjoy the moment.\nDefinitely worth a visit if you appreciate aesthetics and quality.",
+      "beautiful hanok-style café that perfectly blends tradition with modern design.\nThe space feels calm and thoughtfully curated, with warm wood details and soft natural light.\nGreat coffee, well-balanced desserts, and a peaceful atmosphere — an ideal spot to slow down and enjoy the moment.\nDefinitely worth a visit if you appreciate aesthetics and quality.",
     noteDate: "2026-02-18",
     rating: 5,
     googleUrl: "https://www.google.com/maps/place//data=!4m2!3m1!1s0x0:0xcadf26537072451c",
@@ -42,41 +43,12 @@ export const personalPlaces: Place[] = [
     lat: 37.5514191,
     lng: 126.9209612,
   },
-  {
-    id: "takeout-unknown-coffee",
-    name: "Кофейня без названия",
-    district: "other",
-    category: "review",
-    source: "personal",
-    verification: "check",
-    description: "Отзыв из архива без названия и координат. Неизвестно, в Сеуле ли это место.",
-    origin: "Мой отзыв в Google Maps",
-    note: "Хороший кофе",
-    noteDate: "2025-11-11",
-    rating: 5,
-    googleUrl: "https://www.google.com/maps/place//data=!4m2!3m1!1s0x0:0xc844c307a61a637",
-    query: "",
-  },
 ];
 
-/* ──────────────────────────────────────────────────────────────
-   ЛИЧНЫЕ РЕКОМЕНДАЦИИ · редактируемый список.
-   Добавляйте сюда места вручную: адреса и детали не выдумываем,
-   поэтому всё, что не подтверждено, помечено verification: "check".
-   ────────────────────────────────────────────────────────────── */
-export const personalPicks: Place[] = [
-  {
-    id: "house-of-no",
-    name: "House of No.",
-    district: "samcheong",
-    category: "favorites",
-    source: "personal",
-    verification: "check",
-    description: "Личная рекомендация. Адреса нет ни в архиве, ни в списке: найдите место на карте и сохраните точку.",
-    origin: "Личная рекомендация",
-    query: "House of No. Seoul",
-  },
-];
+/* «House of No.» сопоставлен с HAUS NOWHERE SEOUL из списка (см. placeNotes).
+   Отзыв «Хороший кофе» без названия и координат на сайт не выводится:
+   Google не отдаёт, к какому месту он относится. */
+export const personalPicks: Place[] = [];
 
 /* ──────────────────────────────────────────────────────────────
    РЕДАКЦИОННЫЕ МЕСТА · известные места, которые стоит знать.
