@@ -9,6 +9,7 @@ import { useFavorites, useImported, useStored, placeGoogle } from "@/lib/util";
 import { importTakeout, type ImportReport } from "@/lib/takeout";
 import { SectionHead, MapLinks, FavButton, Modal, SourceTags } from "./ui";
 
+const plural = (n: number, a: string, b: string, c: string) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
 const catLabel = (c: Category) => categories.find((x) => x.id === c)?.label ?? c;
 
 /** Все места сайта (личные + импорт + добавленные вручную + редакция) */
@@ -72,14 +73,14 @@ export default function LocationCollection() {
       <style>{CSS}</style>
       <div className="wrap">
         <SectionHead num="02" title="Мои места в Сеуле" kicker="Личная коллекция">
-          {savedList.length + personalPlaces.filter((p) => p.lat).length} мест из моего списка Google «Favorite places» и отзывов. <span className="tag tag-personal">Личное</span> значит, что место сохранила я. <span className="tag tag-editorial">Редакция</span> добавлена для контекста.
+          {savedList.length + 1} {plural(savedList.length + 1, "место", "места", "мест")} из моего списка Google «Favorite places» и отзывов. <span className="tag tag-personal">Личное</span> значит, что место сохранила я. <span className="tag tag-editorial">Редакция</span> добавлена для контекста.
         </SectionHead>
 
         <div className="lc-stats reveal">
           {[
-            [String(savedList.length + 1), "мест в Сеуле из списка и отзывов"],
+            [String(savedList.length + 1), "мест в Сеуле"],
             [String(new Set(savedList.map((p) => p.district)).size), "районов"],
-            [String(savedList.filter((p) => p.note).length + 1), "с моими заметками"],
+            [String(savedList.filter((p) => p.note).length + 1), "с заметками"],
           ].map(([n, t]) => <div key={t}><b className="display">{n}</b><span>{t}</span></div>)}
         </div>
 
